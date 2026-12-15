@@ -1,0 +1,17 @@
+CodeGenAI Studio
+
+1. Extract the entire archive to a writable folder if you received a ZIP.
+2. On a new Windows PC, install 64-bit Python 3.11 with the Python launcher.
+3. Double-click Start CodeGenAI.cmd and leave the terminal open.
+   The existing training PC uses its GPU environment. A fresh Windows setup
+   installs CPU dependencies and downloads Qwen (about 3.1 GB) once.
+4. Your browser opens when the model is ready. If needed, use the local
+   address in the terminal. Press Ctrl+C in the terminal to shut down.
+
+For the live demo, choose Linked list. Turn on Compare models and select
+Generate both. The Example badge identifies a saved answer before you generate.
+Check the CodeGenAI and Base Qwen tabs. Open Model details for the results.
+
+Ctrl+Enter generates. Esc stops generation. Ctrl+S saves a Python file.
+Studio checks syntax only. It never runs generated code.
+History stores recent prompts and responses in this browser.

@@ -1,0 +1,24 @@
+{
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+  "checkpoint": 1700,
+  "dataset": "KodCode",
+  "split": "validation",
+  "examples": 299,
+  "max_length": 1024,
+  "dtype": "bfloat16",
+  "precision_note": "Base inference in BF16 for both conditions. Training used NF4.",
+  "metric": "Teacher-forced next-token accuracy and mean cross-entropy on completion tokens only.",
+  "base": {
+    "tokens": 49626,
+    "hits": 44564,
+    "accuracy": 0.8979970176923386,
+    "loss": 0.3375893852500103
+  },
+  "tuned": {
+    "tokens": 49626,
+    "hits": 45464,
+    "accuracy": 0.9161326723894733,
+    "loss": 0.26265872593889383
+  }
+}

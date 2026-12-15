@@ -1,0 +1,92 @@
+{
+  "run_name": "lora_qv_n5000",
+  "adapter_dir": "runs/lora_qv_n5000/adapter",
+  "train_time_s": 3815.3,
+  "train_metrics": {
+    "train_runtime": 3815.1126,
+    "train_samples_per_second": 3.899,
+    "train_steps_per_second": 0.488,
+    "total_flos": 48036582263439360.0,
+    "train_loss": 0.2695081457655917,
+    "epoch": 3.0,
+    "gpu_mem_allocated_gb": 1.535,
+    "gpu_mem_peak_gb": 1.953,
+    "gpu_mem_reserved_gb": 2.049
+  },
+  "eval_metrics": {
+    "eval_loss": 0.2604365646839142,
+    "eval_runtime": 16.9725,
+    "eval_samples_per_second": 17.617,
+    "eval_steps_per_second": 17.617,
+    "eval_entropy": 0.24934493610168182,
+    "eval_mean_token_accuracy": 0.9157262966784346,
+    "eval_num_tokens": 6099792.0,
+    "epoch": 3.0,
+    "gpu_mem_allocated_gb": 1.543,
+    "gpu_mem_peak_gb": 1.953,
+    "gpu_mem_reserved_gb": 2.049
+  },
+  "peak_gpu_memory_gb": 1.953,
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": [
+      "q_proj",
+      "v_proj"
+    ],
+    "bias": "none",
+    "task_type": "CAUSAL_LM"
+  },
+  "training": {
+    "run_name": "lora_qv_n5000",
+    "train_file": "data/processed/train_5000.jsonl",
+    "validation_file": "data/processed/validation.jsonl",
+    "output_dir": "runs/lora_qv_n5000",
+    "learning_rate": 0.0001,
+    "num_train_epochs": 3.0,
+    "per_device_train_batch_size": 1,
+    "per_device_eval_batch_size": 1,
+    "gradient_accumulation_steps": 8,
+    "max_seq_length": 1024,
+    "gradient_checkpointing": true,
+    "bf16": true,
+    "fp16": false,
+    "seed": 42,
+    "lr_scheduler_type": "cosine",
+    "warmup_ratio": 0.03,
+    "weight_decay": 0.0,
+    "max_grad_norm": 1.0,
+    "logging_steps": 10,
+    "eval_steps": 100,
+    "save_steps": 100,
+    "save_total_limit": 3,
+    "optim": "paged_adamw_8bit",
+    "resume_from_checkpoint": null,
+    "max_steps": -1,
+    "drop_truncated_completions": true,
+    "report_to": [
+      "mlflow"
+    ],
+    "load_best_model_at_end": true,
+    "metric_for_best_model": "eval_loss",
+    "early_stopping_patience": 3
+  },
+  "model": {
+    "model_id": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+    "revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+    "torch_dtype": "bfloat16",
+    "load_in_4bit": true,
+    "bnb_4bit_quant_type": "nf4",
+    "bnb_4bit_use_double_quant": true,
+    "bnb_4bit_compute_dtype": "bfloat16",
+    "attn_implementation": null,
+    "device_map": "auto",
+    "adapter_path": null,
+    "trust_remote_code": false
+  },
+  "seed": 42,
+  "best_model_checkpoint": "runs/lora_qv_n5000/checkpoint-1700",
+  "best_metric": 0.2604365646839142,
+  "global_step": 1860
+}

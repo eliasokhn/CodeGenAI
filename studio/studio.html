@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>CodeGenAI Studio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2314171b'/%3E%3Cpath d='m5 16 9-10h6l-9 10 9 10h-6zM16 16l6-7 6 7-6 7z' fill='%23ff8056'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--bg:#101114;--panel:#181a1e;--well:#111317;--border:#303238;--text:#f4f4f5;--muted:#a6a9b3;--faint:#858994;--hot:#ff845c;--mint:#78dab2;--mono:'Cascadia Mono','SFMono-Regular',Consolas,monospace;--size:15px;--pad:clamp(20px,2.8vw,52px)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 'Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:8px;background:none;border:1px solid transparent;color:#c6c9d1;padding:8px 11px;font-weight:500;transition:background .15s,color .15s}
+button:hover:enabled{background:#ffffff0c;color:#fff}
+button:disabled,select:disabled{opacity:.46;cursor:default}
+button:focus-visible,select:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+svg{display:block;flex:none}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.icon{padding:7px}
+.icon .i{width:17px;height:17px}
+.row,header,.brand,.device,.actions,.label,.bar,.lower,.tabs,.check,.setting,.examples,.title,.stat{display:flex;align-items:center}
+.row,.setting,.bar,.lower,.title,.label,header{justify-content:space-between}
+header{height:76px;border-bottom:1px solid #ffffff12;padding:0 var(--pad);background:#141518;gap:14px}
+.brand{font-weight:675;font-size:21px;letter-spacing:-.8px;gap:11px}
+.brand small{padding-left:14px;margin-left:3px;border-left:1px solid #3b3d42;font-size:16px;font-weight:450;line-height:1.2;letter-spacing:-.35px;color:#babcc3}
+.actions{gap:4px}
+.device{color:#c4c7ce;gap:9px;font-size:13px;margin-right:15px}
+.device::before{content:'';width:7px;height:7px;background:var(--faint);border-radius:100%}
+.device.online:before{background:var(--mint);box-shadow:0 0 0 4px #78dab210}
+.device.off:before{background:#fa8264}
+.divider{height:19px;width:1px;background:var(--border);margin:0 7px}
+main{display:grid;grid-template-columns:minmax(340px,31.5%) minmax(0,1fr);height:calc(100dvh - 76px);min-height:652px;gap:clamp(22px,2.4vw,44px);max-width:1900px;margin:auto;padding:clamp(22px,3.8vh,44px) var(--pad)}
+aside{display:flex;flex-direction:column;min-width:0;gap:clamp(14px,2.4vh,27px)}
+.model{position:relative;isolation:isolate;display:flex;flex-direction:column;gap:9px;justify-content:center;align-items:flex-start;border-radius:15px;overflow:hidden;padding:20px 22px;background:linear-gradient(115deg,#241f20,#271d1c 72%,#31211d);border:1px solid #54372e;height:clamp(114px,15vh,143px)}
+#waves{width:100%;height:100%;position:absolute;inset:0;z-index:-1;opacity:.98;pointer-events:none}
+.eyebrow{text-transform:uppercase;letter-spacing:1.45px;font-size:10.5px;font-weight:700;color:#ffa383;display:flex;align-items:center;gap:7px}
+.eyebrow .i{width:15px;height:15px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,1.9vw,30px);letter-spacing:-.95px;font-weight:610;line-height:1.2}
+.model p{font-size:13px;color:#d0b7af;margin-top:4px}
+.model button{position:absolute;top:11px;right:11px;border-radius:50%;color:#efbfac;background:#1b171786}
+.compose{display:flex;flex:1;flex-direction:column;min-height:170px;gap:9px}
+.label label{font-weight:600;font-size:16px;letter-spacing:-.25px}
+#clear{padding:4px 7px;gap:6px;font-size:13px;color:var(--muted)}
+#clear .i{width:15px}
+.input{background:var(--panel);border:1px solid #393c43;border-radius:13px;display:flex;position:relative;flex-direction:column;flex:1;min-height:0}
+.input:focus-within{border-color:#f58b63;box-shadow:0 0 0 3px #ff87550d}
+#prompt{display:block;background:none;border:none;resize:none;outline:none;width:100%;padding:15px 17px 4px;font-size:15.5px;line-height:1.65;color:#eff0f3;flex:1;min-height:0}
+#prompt::placeholder{color:#90939c}
+#prompt:disabled{opacity:.8}
+.input .row{padding:5px 14px 9px 9px;color:var(--faint);font-size:12px}
+#use{font-size:12.5px;gap:6px;padding:5px 8px;color:var(--muted)}
+#use .i{width:16px}
+#count{font-variant-numeric:tabular-nums}
+.examples{gap:7px;flex-wrap:wrap}
+.examples button{padding:7px 10px;border-color:var(--border);background:#191b20;gap:7px;font-size:13px;color:#d1d3db}
+.examples .i{width:15px;height:15px;color:#b3b6bf}
+.examples button:hover:enabled{background:#282a31;border-color:#585963}
+.examples button[aria-pressed=true]{color:#ffc2a9;background:#31241f;border-color:#664332}
+.examples button[aria-pressed=true] .i{color:var(--hot)}
+.options{border-top:1px solid var(--border);display:grid;gap:14px;padding-top:clamp(14px,2.4vh,26px)}
+.setting{font-weight:500;color:#e3e4e9}
+.setting label{display:flex;align-items:center;gap:10px}
+.setting .i{width:17px;color:#a2a6b1}
+.select{position:relative}
+.select .i{position:absolute;right:10px;top:10px;pointer-events:none;width:15px;height:15px}
+select{appearance:none;padding:6px 32px 6px 13px;font-variant-numeric:tabular-nums;background:#1c1e23;border:1px solid #393b42;border-radius:8px;font-size:14px;min-width:90px}
+#compare{position:relative;background:#3c3f48;width:37px;height:22px;border-radius:25px;padding:0}
+#compare:after{content:"";position:absolute;width:14px;height:14px;left:3px;top:3px;border-radius:50%;background:#f1f1f3;transition:transform .15s}
+#compare[aria-checked=true]{background:var(--hot)}
+#compare[aria-checked=true]:after{transform:translateX(15px);background:#251612}
+#go{background:linear-gradient(#ff9269,#ff7b50);border:1px solid #ff9b75;border-radius:11px;box-shadow:0 3px 8px #05050533,inset 0 1px #ffffff28;min-height:51px;font-size:16px;color:#25110a;font-weight:660;letter-spacing:-.25px;position:relative;gap:10px}
+#go:hover:enabled{filter:brightness(1.07)}
+#go:active:enabled{transform:translateY(1px)}
+#go.busy{background:#3c2725;color:#ffb49f;border-color:#844a3d}
+#shortcut{position:absolute;right:14px;letter-spacing:0;font-weight:550;font-size:12px;padding:2px 6px;border:1px solid #27140538;border-radius:5px;color:#452013c9;line-height:1.4}
+.editor{border:1px solid var(--border);border-radius:15px;background:var(--well);min-width:0;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 30px #0000000d}
+.bar,.lower{background:var(--panel);padding:0 16px 0 21px;gap:12px}
+.bar{min-height:60px;border-bottom:1px solid var(--border)}
+.file{display:flex;gap:10px;align-items:center;overflow:hidden}
+#filename{font:500 14px var(--mono);text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.tag{font-size:11.5px;color:#b5b8c3;border-radius:5px;padding:2px 7px;background:#2a2c33;white-space:nowrap;font-weight:500}
+.bar button{font-size:13px;padding:7px 9px}
+.bar .i{height:16px;width:16px}
+#expand{padding:7px}
+.tabs{background:#16181d;border-bottom:1px solid var(--border);padding:0 13px;gap:10px}
+.tabs button{border-radius:0;font-size:13px;gap:8px;position:relative;color:#9ea1ac;padding:12px 10px}
+.tabs button.active{color:#ffb193;border-bottom:2px solid var(--hot)}
+.tabs button .i{height:15px;width:15px}
+.canvas{display:flex;position:relative;flex:1;min-height:0;--top:22px;--gutter:67px;--lh:1.73}
+#numbers,#source,#paint{font:var(--size)/var(--lh) var(--mono);font-variant-ligatures:none;tab-size:4;white-space:pre;position:absolute;margin:0;inset:0;outline:none;border:none;padding:var(--top) 25px var(--top) var(--gutter);letter-spacing:0}
+#numbers,#paint{pointer-events:none;user-select:none;overflow:hidden}
+#numbers{padding-left:0;padding-right:17px;width:calc(var(--gutter) - 5px);text-align:right;color:#686e7e;z-index:1;background:var(--well)}
+#paint{color:#d8dee9;clip-path:inset(0 0 0 calc(var(--gutter) - 5px))}
+#source{background:none;resize:none;overflow:auto;width:100%;height:100%;color:transparent;caret-color:var(--hot);-webkit-text-fill-color:transparent}
+#source::selection{background:#628ef347;color:transparent}
+#source:focus-visible{box-shadow:inset 0 0 0 1px #ffffff19}
+.kw{color:#cd9df8}.def{color:#89c2ff}.lit{color:#ffac71}.str{color:#a9d799}.com{color:#868fa2;font-style:italic}.fn{color:#65d5d0}.op{color:#f6a0ad}
+::-webkit-scrollbar{height:12px;width:12px}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{border:3px solid transparent;border-radius:12px;background:#40434c;background-clip:padding-box}
+.lower{border-top:1px solid var(--border);min-height:45px;font-size:12.5px;color:var(--muted)}
+.lower .row{gap:12px}
+.lower .icon{padding:4px;border-radius:5px}
+.lower .i{width:15px;height:15px}
+.check{gap:7px;font-weight:500}
+.good{color:var(--mint)}
+.warn{color:#ffad84}
+#verification{gap:8px}
+#timing{white-space:nowrap}
+#notice{padding:10px 19px;background:#2c211b;color:#ffba9d;border-top:1px solid #664532;font-size:13px}
+#tip{width:100%;text-align:center;color:var(--faint);position:absolute;top:42%}
+#tip .i{height:38px;width:38px;margin:0 auto 15px;color:#767b86}
+#tip p{font-size:15px}
+#zoom{font-size:12px;min-width:30px;text-align:center}
+#zoomRow{gap:3px}
+body.focus aside{display:none}
+body.focus main{grid-template-columns:1fr}
+body.focus .editor{height:100%}
+body.focus .canvas{--gutter:80px}
+.spin{animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+dialog{max-width:min(540px,92vw);width:100%;border-radius:16px;background:#1b1d22;border:1px solid #3c3e47;box-shadow:0 20px 80px #0008;padding:24px;color:var(--text)}
+dialog::backdrop{background:#06070aab;backdrop-filter:blur(4px)}
+dialog h2{font-size:21px;font-weight:600;letter-spacing:-.5px}
+dialog p{color:#b9bdc8;margin:12px 0;line-height:1.55}
+dialog p:last-child{margin-bottom:0}
+dialog strong{color:var(--text);font-weight:550}
+.stat{gap:18px;padding:14px 0;border-bottom:1px solid var(--border)}
+.stat span{flex:1;color:#bfc3cc}
+.stat b{font-weight:550;font-size:15px;font-variant-numeric:tabular-nums}
+.table{border-radius:11px;border:1px solid #393a42;background:#141519;padding:2px 15px;margin:17px 0}
+.table .stat:last-child{border:0}
+.stat b:last-child{color:var(--hot)}
+.stat b{min-width:75px;text-align:right}
+.stat:first-child,.stat:first-child b{font-size:12px;color:var(--muted)}
+#history{max-height:65vh;overflow:auto;margin-top:16px}
+#history button{width:100%;display:block;overflow:hidden;text-align:left;border-bottom:1px solid var(--border);padding:13px}
+#history span{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+#history b{display:block;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#erase{color:#ffb196;padding-left:2px}
+#toast{position:fixed;bottom:24px;left:50%;max-width:92vw;transform:translateX(-50%);background:#2b2d34;border:1px solid #474b55;color:#f1f1f2;box-shadow:0 4px 30px #0005;border-radius:10px;padding:12px 20px;font-size:14px;z-index:9}
+@media(max-width:1220px){main{grid-template-columns:minmax(328px,33.5%) minmax(0,1fr)}.examples button{font-size:12.5px;padding:7px 8px;gap:5px}#shortcut{font-size:11px;right:10px}.canvas{--gutter:57px}.bar,.lower{padding-left:15px;padding-right:12px}.lower .row{gap:6px}#zoomRow{gap:0}#noexec{display:none}.bar button{padding:7px}.bar .actions{gap:1px}}
+@media(max-width:1010px){.bar button span,.device+.divider,#shortcut,.brand small,#lines,#lines+.divider{display:none}.bar button{padding:7px}.bar{gap:7px}.divider{margin:0 3px}.bar .file{gap:7px}.lower{gap:6px}.device{margin-right:5px}#device{max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.canvas{--gutter:48px}main{gap:18px}header{height:65px}main{height:calc(100dvh - 65px);padding:20px}.lower .actions .divider{display:none}}
+@media(max-height:799px) and (min-width:811px){header{height:62px}main{height:calc(100dvh - 62px);min-height:577px;padding-top:18px;padding-bottom:18px}aside{gap:13px}.model{height:101px;padding:13px 18px;gap:5px}.model h1{font-size:23px}.options{gap:10px;padding-top:12px}#go{min-height:46px}.bar{min-height:51px}.canvas{--top:16px;--lh:1.61}.lower{min-height:39px}.compose{min-height:157px;gap:6px}#prompt{font-size:14.5px;padding-top:10px;line-height:1.5}.input .row{padding-bottom:5px}}
+@media(max-width:810px){main{grid-template-columns:1fr;height:auto;gap:20px;padding:18px;min-height:0}aside{gap:14px}.model{height:105px;gap:6px;padding:17px 19px}.compose{min-height:211px;gap:6px}.editor{height:75dvh;min-height:450px}.options{gap:12px;padding-top:15px}header{padding:0 17px}.brand{font-size:19px;gap:7px}.brand svg{width:29px}header button span{display:none}header .actions button{padding:7px}.bar{min-height:52px}.canvas{--top:16px;--gutter:48px}.lower{font-size:12px}.examples{gap:6px}.examples button{flex:1;white-space:nowrap}.focus main{height:calc(100dvh - 65px)}.focus .canvas{--gutter:50px}#prompt{font-size:16px;padding:11px 14px 0}.device{font-size:12px}#go{min-height:49px}}
+@media(max-width:560px){.device{max-width:100px;margin-right:2px}.device::before{flex:none}#device{max-width:70px}.divider{margin:0}.bar,.lower{padding:0 9px 0 12px}.bar .file{gap:6px}#filename{font-size:12px}.tag{font-size:10px;padding:2px 4px}.bar .actions .divider{display:none}.bar button,#expand{padding:6px}.examples button{font-size:12px;padding:8px 4px;gap:5px}.stat{gap:7px;font-size:13px}.stat b{min-width:55px;font-size:13px}dialog{padding:17px}#zoom{display:none}#zoomRow{gap:4px}.actions{gap:0}.tabs button{padding:11px 6px}.tabs{gap:2px}.lower .row{gap:4px}}
+@media(max-width:390px){.examples .i,#device,#timing,.file svg{display:none}.device{margin-right:12px}.lower{font-size:11px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#repair{background:#ff94651a;border:1px solid #ff946552;color:#ffb695;font-size:12px;padding:4px 9px;margin-left:10px}
+#repair:hover{color:white;background:#fff1}
+#notice{overflow:auto;max-height:115px;overflow-wrap:anywhere}
+@media(max-width:1190px){#noexec{display:inline}}
+@media(max-width:980px){#noexec{display:none}}
+@media(max-width:810px) and (min-width:540px){#noexec{display:inline}}
+</style></head>
+<body>
+<header>
+<div class="brand"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="logo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffad77"/><stop offset="1" stop-color="#ff583a"/></linearGradient></defs><path fill="url(#logo)" d="M0 20 14 4h10L10 20l14 16H14z"/><path fill="#ff8151" d="m17 20 9-10h6l8 10-14 16H16l14-16-2-2-6 7z"/><path fill="#af4025" d="m14 22 5 6 5 8h-8l-5-6z" opacity=".4"/></svg>CodeGenAI<small>Studio</small></div>
+<div class="actions"><div class="device"><span id="device">Connecting</span></div><span class="divider"></span><button id="historyBtn" aria-label="History" title="Recent generations"><i data-i="history"></i><span>History</span></button><button id="aboutBtn" aria-label="Model details" title="Model details and results"><i data-i="chart"></i><span>Model details</span></button></div>
+</header>
+<main>
+<aside>
+<div class="model">
+<svg id="waves" viewBox="0 0 400 138" preserveAspectRatio="none" aria-hidden="true"></svg>
+<div class="eyebrow"><i data-i="layers"></i>Fine-tuned model</div>
+<div><h1>CodeGenAI</h1><p>Qwen2.5-Coder &nbsp;·&nbsp; 1.5B</p></div>
+<button class="icon" id="info" aria-label="About CodeGenAI" title="View training results"><i data-i="info"></i></button>
+</div>
+<div class="compose">
+<div class="label"><label for="prompt">Prompt</label><button id="clear"><i data-i="clear"></i>Clear</button></div>
+<div class="input">
+<textarea id="prompt" spellcheck="false" maxlength="16000" placeholder="Describe a Python function, or paste code and explain what to change…"></textarea>
+<div class="row"><button id="use" title="Add the editor contents to your prompt"><i data-i="code"></i>Insert code</button><span id="count"></span></div>
+</div></div>
+<div class="examples" aria-label="Example prompts"><button data-ex="0"><i data-i="hash"></i>Prime check</button><button data-ex="1"><i data-i="list"></i>Linked list</button><button data-ex="2"><i data-i="copy"></i>Deduplicate</button></div>
+<div class="options">
+<div class="setting"><label for="limit"><i data-i="sliders"></i>Max tokens</label><div class="select"><select id="limit"><option>128</option><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select><i data-i="down"></i></div></div>
+<div class="setting"><label for="compare"><i data-i="split"></i>Compare models</label><button id="compare" role="switch" aria-checked="false" aria-label="Compare models" title="Generate with CodeGenAI and the original Qwen, one after the other"></button></div>
+</div>
+<button id="go"><i data-i="play"></i><span id="action">Generate code</span><span id="shortcut">Ctrl ↵</span></button>
+</aside>
+<section class="editor" aria-label="Python editor">
+<div class="bar">
+<div class="file">
+<svg viewBox="0 0 30 30" width="21" height="21" aria-hidden="true"><path fill="#66b2ef" d="M14.8 1C8 1 8 3 8 6v3h7v1H5c-5 0-5 11 0 11h2v-3c0-2 2-4 4-4h7c2 0 4-1 4-4V5c0-3-3-4-7.2-4Z"/><path fill="#ffda67" d="M15.2 29C22 29 22 27 22 24v-3h-7v-1h10c5 0 5-11 0-11h-2v3c0 2-2 4-4 4h-7c-2 0-4 1-4 4v5c0 3 3 4 7.2 4Z"/><circle cx="11.3" cy="5.1" r="1.3" fill="#192234"/><circle cx="18.7" cy="24.9" r="1.3" fill="#63552a"/></svg>
+<span id="filename">output.py</span><span class="tag" id="tag">Example</span>
+</div>
+<div class="actions"><button id="copy" aria-label="Copy code" title="Copy code"><i data-i="copy"></i><span>Copy</span></button><button id="save" aria-label="Save Python file" title="Download the current .py file"><i data-i="download"></i><span>Save .py</span></button><span class="divider"></span><button class="icon" id="expand" aria-label="Expand editor" title="Expand editor"><i data-i="expand"></i></button></div>
+</div>
+<div class="tabs" hidden id="tabs"><button id="tunedTab"><i data-i="layers"></i>CodeGenAI</button><button id="baseTab"><i data-i="box"></i>Base Qwen</button></div>
+<div class="canvas">
+<div id="tip" hidden><i data-i="code"></i><p>Generated Python will appear here.</p></div>
+<pre id="numbers" aria-hidden="true"></pre><pre id="paint" aria-hidden="true"></pre>
+<textarea id="source" aria-label="Python code" aria-describedby="check" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off" maxlength="100000"></textarea>
+</div>
+<div id="notice" hidden role="alert"><span id="message"></span><button id="repair" title="Add the current code and Python error to your prompt" hidden>Prepare fix</button></div>
+<div class="lower"><div class="row" id="verification" title="Syntax is checked locally. Generated code is never run."><span id="check" class="check" role="status"></span><span id="noexec">· &nbsp;Not executed</span></div><div class="actions"><span id="timing"></span><span id="lines"></span><span class="divider"></span><div class="row" id="zoomRow"><button class="icon" id="minus" aria-label="Decrease font size" title="Decrease font size"><i data-i="minus"></i></button><span id="zoom"></span><button class="icon" id="plus" aria-label="Increase font size" title="Increase font size"><i data-i="plus"></i></button></div></div></div>
+</section>
+</main>
+<dialog id="about"><div class="title"><h2>Inside CodeGenAI</h2><button class="close icon" aria-label="Close"><i data-i="x"></i></button></div>
+<p>CodeGenAI adds a trained adapter to <strong>Qwen2.5-Coder-1.5B-Instruct</strong>. Compare models generates two answers to the same prompt with the adapter switched on and off.</p>
+<div class="table"><div class="stat"><span>Validation metric</span><b>Base</b><b>Fine-tuned</b></div><div class="stat"><span>Next-token accuracy</span><b>89.80%</b><b>91.61%</b></div><div class="stat"><span>Loss</span><b>0.338</b><b>0.263</b></div></div>
+<p>We scored both models on the same 49,626 completion tokens across 299 held-out KodCode examples in BF16. These scores measure how closely they predict reference code. They don’t tell us how many programs pass tests.</p>
+<p><strong>Training</strong> &nbsp; 4,959 Python examples · 3 epochs · 4-bit QLoRA · rank 16 · 2,179,072 trainable parameters</p>
+<p><strong>Checkpoint 1,700</strong> had the lowest validation loss during training. Studio checks Python syntax locally and leaves functional testing to you.</p>
+</dialog>
+<dialog id="past"><div class="title"><h2>History</h2><button class="close icon" aria-label="Close"><i data-i="x"></i></button></div><p>The last 20 generations are saved in this browser.</p><div id="history"></div><button id="erase">Clear history</button></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const examples=[{"prompt":"Write a Python function is_prime(n) that returns True for prime integers and False otherwise. Handle negative numbers, zero, and one.","code":"def is_prime(n):\n    \"\"\"\n    Returns True if n is a prime number, False otherwise.\n    Handles negative numbers, zero, and one.\n    \"\"\"\n    if n <= 1:\n        return False\n    if n == 2:\n        return True\n    if n % 2 == 0:\n        return False\n    \n    max_divisor = int(n**0.5) + 1\n    for i in range(3, max_divisor, 2):\n        if n % i == 0:\n            return False\n    return True\n"},{"prompt":"Write a Python function count_fours(head) that returns the number of nodes with data equal to 4 in a doubly linked list. Each node has data, prev and next. Handle an empty list.","code":"class Node:\n    def __init__(self, data):\n        self.data = data\n        self.prev = None\n        self.next = None\n\ndef count_fours(head):\n    \"\"\"\n    Returns the number of nodes with data equal to 4 in a doubly linked list.\n    \"\"\"\n    if not head:\n        return 0\n    \n    count = 0\n    current = head\n    \n    while current:\n        if current.data == 4:\n            count += 1\n        current = current.next\n    \n    return count\n"},{"prompt":"Write a Python function unique_in_order(items) that removes duplicate integers while preserving their first occurrence. For example, [3, 1, 3, 2] returns [3, 1, 2].","code":"def unique_in_order(items):\n    \"\"\"\n    Removes duplicate integers while preserving their first occurrence.\n    \n    :param items: List of integers\n    :return: List of unique integers preserving their first occurrence\n    \"\"\"\n    seen = set()\n    result = []\n    for item in items:\n        if item not in seen:\n            result.append(item)\n            seen.add(item)\n    return result\n"}];
+const $=id=>document.getElementById(id);
+const paths={
+ history:'M3 12a9 9 0 1 1 3 6.7M3 5v7h6M12 7v5l3 2',
+ chart:'M4 19V5m0 14h16M9 14v-3m5 3V5m5 9V8',
+ layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',
+ info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5m0-9v.2',
+ clear:'M5 17l-2-2a2 2 0 0 1 0-3l9-9a2 2 0 0 1 3 0l6 6a2 2 0 0 1 0 3l-8 8H8zM7 8l10 9M11 20h10',
+ code:'M7 6l-6 6 6 6M17 6l6 6-6 6M14 4l-4 16',
+ hash:'M10 3 6 21m12-18-4 18M4 9h17M3 15h17',
+ list:'M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2',
+ copy:'M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5V4q0-2-2-2H4Q2 2 2 4v9q0 2 2 2h1',
+ sliders:'M3 7h4m5 0h9M3 17h10m5 0h3M12 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0',
+ down:'M6 9l6 6 6-6',split:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1ZM12 3v18',
+ play:'M6 4a1 1 0 0 1 1.5-.9l12.5 8a1 1 0 0 1 0 1.8l-12.5 8A1 1 0 0 1 6 20z', stop:'M5 5h14v14H5z',
+ download:'M12 2v13m-5-5 5 5 5-5M3 15v4q0 2 2 2h14q2 0 2-2v-4',
+ expand:'M3 9V3h6M3 15v6h6M15 3h6v6M21 15v6h-6',
+ shrink:'M9 3v6H3m0 6h6v6m6-18v6h6m0 6h-6v6',
+ box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10',
+ minus:'M5 12h14',plus:'M5 12h14M12 5v14',x:'M6 6l12 12M6 18 18 6',
+ good:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M7.5 12l3 3 6-6',
+ warn:'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M12 7v6m0 4v.1',
+ spin:'M21 12a9 9 0 1 1-9-9'
+};
+function icon(name){return '<svg aria-hidden="true" class="i '+name+'" viewBox="0 0 24 24"><path '+(['play','stop'].includes(name)?'fill="currentColor" ':'')+'d="'+paths[name]+'"/></svg>'}
+document.querySelectorAll('[data-i]').forEach(el=>el.outerHTML=icon(el.dataset.i));
+let waves='<defs><linearGradient id="fire"><stop stop-color="#ff7440" stop-opacity="0"/><stop offset=".46" stop-color="#ff6f3c"/><stop offset=".75" stop-color="#ffab71"/><stop offset="1" stop-color="#ff6238"/></linearGradient></defs>';
+for(let i=0;i<38;i++){
+  let t=i/37;
+  waves+='<path d="M 125 '+(94+t*48)+' C 200 '+(40+t*158)+' 225 '+(163-80*t)+' 285 '+(64+36*t)+' S 357 '+(11+146*t)+' 420 '+(64-62*t)+'" stroke="url(#fire)" opacity="'+(.95-t*.48)+'" stroke-width=".95" fill="none"/>';
+}
+$('waves').innerHTML=waves;
+const editor=$('source'), promptEl=$('prompt'), key='CodeGenAI.v3.history';
+let compare=false, current='tuned', data={}, busy=false, stopped=false, runID='', controller, timer, debounce, seq=0, online=false, previousPrompt='', historyList=[], font=innerWidth<800?13:15;
+try{historyList=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>x?.data?.tuned&&typeof x.prompt==='string').slice(0,20)}catch{}
+function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,3200)}
+function saveHistory(){
+  try{localStorage.setItem(key,JSON.stringify(historyList))}catch{toast('This browser could not save history.')}
+}
+function paintHistory(){
+ $('history').replaceChildren();$('erase').hidden=!historyList.length;$('erase').textContent='Clear history';
+ if(!historyList.length)$('history').textContent='Generate code to start your history.';
+ for(const x of historyList){
+   const b=document.createElement('button'),d=document.createElement('span'),p=document.createElement('b');
+   d.textContent=new Date(x.at).toLocaleString()+(x.data.base?'   ·   Comparison':'   ·   CodeGenAI');
+   p.textContent=x.prompt;b.append(d,p);b.onclick=()=>{
+    if(!canReplace())return;
+    $('past').close();promptEl.value=previousPrompt=x.prompt;$('limit').value=x.limit;data=structuredClone(x.data);
+    setCompare(!!data.base);show('tuned');update();
+   };$('history').append(b)
+ }
+}
+$('historyBtn').onclick=()=>{paintHistory();$('past').showModal()};
+$('erase').onclick=()=>{
+ if($('erase').textContent==='Clear history'){$('erase').textContent='Confirm clear history';return}
+ historyList=[];saveHistory();paintHistory();
+};
+$('aboutBtn').onclick=$('info').onclick=()=>$('about').showModal();
+document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.close').onclick=()=>d.close();d.onclick=e=>{const r=d.getBoundingClientRect();if(e.target===d&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))d.close()}});
+function esc(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
+const pattern=/("""[\s\S]*?(?:"""|$)|'''[\s\S]*?(?:'''|$)|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?)|(#[^\n]*)|\b(False|True|None|\d+(?:\.\d+)?)\b|\b(def|class|import|from|as|if|else|elif|while|pass|continue|break|try|except|finally|raise|for|in|is|not|and|or|return|lambda|yield|with|assert|del|global|nonlocal|async|await)\b|(\b[a-zA-Z_]\w*(?=\s*\())|([=+\-*/<>%!&|^]+)/g;
+function highlight(s){
+ let out='',last=0;
+ for(const m of s.matchAll(pattern)){
+   out+=esc(s.slice(last,m.index));
+   const c=m[1]?'str':m[2]?'com':m[3]?'lit':m[4]?'kw':m[5]?(/\b(?:def|class)\s+$/.test(s.slice(Math.max(0,m.index-15),m.index))?'def':'fn'):'op';
+   out+='<span class="'+c+'">'+esc(m[0])+'</span>';last=m.index+m[0].length;
+ }
+ return out+esc(s.slice(last))+'\n';
+}
+function sync(){
+ $('paint').style.width=editor.clientWidth+'px';$('paint').style.height=$('numbers').style.height=editor.clientHeight+'px';
+ $('numbers').scrollTop=$('paint').scrollTop=editor.scrollTop;$('paint').scrollLeft=editor.scrollLeft;
+}
+editor.onscroll=sync;new ResizeObserver(sync).observe(editor);
+function paint(){
+ const code=editor.value,n=code.split('\n').length,obj=data[current];
+ $('paint').innerHTML=highlight(code);
+ $('numbers').textContent=Array.from({length:n},(_,k)=>k+1).join('\n')+'\n';
+ $('lines').textContent=n+' line'+(n===1?'':'s');$('timing').textContent=obj.elapsed?obj.elapsed+'s  ·  \u00a0':'';
+ let name=(code.match(/^(?:async\s+)?def\s+([A-Za-z_]\w*)/m)||code.match(/^class\s+([A-Za-z_]\w*)/m))?.[1]||'output';
+ if(/^(con|prn|aux|nul|com\d|lpt\d)$/i.test(name))name='output_'+name;
+ $('filename').textContent=name.slice(0,70)+'.py';
+ $('tag').textContent=obj.tag||'';$('tag').hidden=!obj.tag;
+ $('copy').disabled=$('save').disabled=$('use').disabled=busy||!code.trim();
+ $('tip').hidden=!!code;$('tip').querySelector('p').textContent=busy?'Generating with '+(current==='base'?'base Qwen':'CodeGenAI')+'…':'Generated Python will appear here.';
+ sync()
+}
+function status(kind,msg,notice=''){
+ $('check').className='check '+kind;$('check').innerHTML=icon(kind)+esc(msg);
+ $('message').textContent=notice;$('repair').hidden=msg!=='Syntax issue'||editor.value.length>15200;$('notice').hidden=!notice;
+ $('noexec').hidden=kind==='spin'||!editor.value;
+}
+function syntax(delay=0){
+ const id=++seq, code=editor.value,obj=data[current];
+ clearTimeout(debounce);
+ if(obj.failure){status('warn','Check output',obj.failure);return}
+ if(!code.trim()){status('code','Python');return}
+ status('spin','Checking syntax');
+ debounce=setTimeout(async()=>{
+  try{
+    const res=await post('/syntax',{code});if(!res.ok)throw Error();
+    const result=await res.json();if(id!==seq)return;
+    if(obj.partial)status('warn','Possibly incomplete','The code block did not close. Increase Max tokens or shorten the prompt.');
+    else if(result.ok)status('good','Syntax valid');
+    else status('warn','Syntax issue',(result.line?'Line '+result.line+' · ':'')+result.error);
+  }catch{if(id===seq)status('warn','Syntax unavailable')}
+ },delay)
+}
+function show(mode){
+ current=mode;
+ $('tabs').hidden=!data.base;
+ for (const m of ['tuned','base'])$(m+'Tab').classList.toggle('active',m===mode);
+ editor.value=data[mode].code;editor.scrollTop=editor.scrollLeft=0;
+ paint();if(!busy)syntax()
+}
+$('baseTab').onclick=()=>show('base');$('tunedTab').onclick=()=>show('tuned');
+editor.oninput=()=>{
+ Object.assign(data[current],{code:editor.value,tag:'Edited',partial:false,failure:'',dirty:true});
+ paint();syntax(350)
+};
+editor.onkeydown=e=>{
+ if(busy)return;
+ if(e.key==='Tab'&&!e.shiftKey&&!e.ctrlKey&&!e.altKey){
+   e.preventDefault();document.execCommand('insertText',false,'    ')
+ }
+ if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+   const line=editor.value.slice(0,editor.selectionStart).split('\n').pop();
+   e.preventDefault();document.execCommand('insertText',false,'\n'+line.match(/^\s*/)[0]+(line.trimEnd().endsWith(':')?'    ':''))
+ }
+};
+function zoom(by){
+ font=Math.max(11,Math.min(23,font+by));$('zoom').textContent=font+'px';document.documentElement.style.setProperty('--size',font+'px');
+ $('minus').disabled=font===11;$('plus').disabled=font===23;sync()
+}
+$('minus').onclick=()=>zoom(-1);$('plus').onclick=()=>zoom(1);zoom(0);
+$('expand').onclick=()=>{
+ const f=document.body.classList.toggle('focus');
+ $('expand').innerHTML=icon(f?'shrink':'expand');$('expand').title=f?'Restore editor':'Expand editor';$('expand').setAttribute('aria-label',$('expand').title);
+ if(innerWidth<811)window.scrollTo({top:0})
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(editor.value);toast('Code copied')}catch{editor.focus();editor.select();toast(document.execCommand('copy')?'Code copied':'Press Ctrl+C to copy the selection')}};
+$('save').onclick=()=>{
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([editor.value.trimEnd()+'\n'],{type:'text/x-python;charset=utf-8'}));
+ link.download=$('filename').textContent;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+};
+function canReplace(){return !Object.values(data).some(o=>o.dirty)||confirm('Replace your unsaved code edits?')}
+function update(){
+ $('count').textContent=promptEl.value.length.toLocaleString()+' / 16,000';
+ document.querySelectorAll('[data-ex]').forEach(b=>b.setAttribute('aria-pressed',String(examples[b.dataset.ex].prompt===promptEl.value)));
+ $('clear').disabled=busy||!promptEl.value;
+ $('go').disabled=busy?stopped:(!promptEl.value.trim()||!online);
+ $('action').textContent=busy?(stopped?'Stopping…':'Stop generation'):compare?'Generate both':'Generate code';
+}
+function setCompare(on){compare=on;$('compare').setAttribute('aria-checked',String(on));update()}
+$('compare').onclick=()=>setCompare(!compare);
+function sample(i){
+ if(!canReplace())return;
+ const ex=examples[i];previousPrompt=promptEl.value=ex.prompt;
+ data={tuned:{code:ex.code.trimEnd(),tag:'Example'}};show('tuned');update()
+}
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>sample(+b.dataset.ex));
+$('clear').onclick=()=>{promptEl.value='';promptEl.focus();update()};
+promptEl.oninput=update;
+$('use').onclick=()=>{
+ const text=promptEl.value.trimEnd()+(promptEl.value.trim()?'\n\n':'')+'\x60\x60\x60python\n'+editor.value+'\n\x60\x60\x60\n';
+ if(text.length>16000){toast('The code would exceed the prompt limit. Select a shorter section.');return}
+ promptEl.value=text;promptEl.focus();promptEl.selectionStart=promptEl.selectionEnd=text.length;promptEl.scrollTop=promptEl.scrollHeight;update();
+};
+$('repair').onclick=()=>{
+ if(document.body.classList.contains('focus'))$('expand').click();
+ const orig=promptEl.value.trim();
+ const task='Fix the Python syntax error below. Keep the same function signature and intended behavior. Return the complete corrected code.\n\n';
+ const suffix='\x60\x60\x60python\n'+editor.value+'\n\x60\x60\x60\n\nPython reported: '+$('message').textContent;
+ const text=task+(orig?'Original request:\n'+orig+'\n\n':'')+suffix;
+ if(text.length>16000){toast('Shorten the original request to make space for feedback.');return}
+ promptEl.value=text;promptEl.focus();promptEl.scrollTop=promptEl.scrollHeight;update();
+ toast('Review the repair prompt, then generate a new answer.');
+};
+async function connect(){
+ const was=online;
+ try{
+   const res=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(4000)}),s=await res.json();
+   if(s.studio_version!==3)throw Error();
+   online=true;$('device').textContent=s.device.replace('NVIDIA GeForce ','');$('device').title='Local inference · '+s.device;
+ }catch{online=false;$('device').textContent='Offline';$('device').title='Start CodeGenAI.cmd to reconnect'}
+ $('device').parentElement.className='device '+(online?'online':'off');
+ if(!busy&&!online)status('warn','Offline','Open Start CodeGenAI.cmd to reconnect. Your editor is still available.');
+ if(!busy&&online&&!was)syntax();update()
+}
+function post(path,obj,signal){return fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(obj),signal})}
+function lock(yes){
+ busy=yes;seq++;clearTimeout(debounce);
+ for(const el of document.querySelectorAll('[data-ex],#limit,#compare,#historyBtn,#tunedTab,#baseTab,#expand'))el.disabled=yes;
+ editor.readOnly=promptEl.readOnly=yes;
+ $('go').classList.toggle('busy',yes);$('go').querySelector('svg').outerHTML=icon(yes?'stop':'play');
+ $('shortcut').hidden=yes;update()
+}
+function extract(text){
+ const opening=text.match(/\x60\x60\x60[^\r\n]*\r?\n/);
+ if(!opening)return {code:text.trimStart().startsWith('\x60')?'':text,partial:false};
+ const body=text.slice(opening.index+opening[0].length),end=body.indexOf('\x60\x60\x60');
+ return {code:(end<0?body.replace(/\x60{1,2}$/,''):body.slice(0,end)),partial:end<0}
+}
+async function generate(mode){
+ const item=data[mode]={code:'',tag:'Generating'};
+ show(mode);status('spin',compare?(mode==='tuned'?'1 of 2 · CodeGenAI':'2 of 2 · Base Qwen'):'Generating');
+ const t=performance.now();controller=new AbortController();runID=crypto.randomUUID();
+ const res=await post('/generate',{id:runID,mode,prompt:previousPrompt,limit:+$('limit').value},controller.signal);
+ if(!res.ok){
+   const cause=await res.json().catch(()=>({}));
+   throw Error(typeof cause.detail==='string'?cause.detail:'Could not start generation. Check the Studio terminal.')
+ }
+ const reader=res.body.getReader(),decoder=new TextDecoder();let raw='';
+ while(!stopped){
+   const {value,done}=await reader.read();
+   raw+=decoder.decode(value,{stream:!done});
+   const bottom=editor.scrollHeight-editor.scrollTop-editor.clientHeight<48;
+   Object.assign(item,extract(raw));if(done)item.code=item.code.trimEnd();
+   editor.value=item.code;paint();if(bottom){editor.scrollTop=editor.scrollHeight;sync()}
+   if(done)break
+ }
+ if(!stopped){
+   item.tag='';item.elapsed=((performance.now()-t)/1000).toFixed(1);
+   if(!item.code.trim())item.failure='No Python code was returned. Try a more specific prompt.';
+ }
+}
+async function go(){
+ if($('go').disabled)return;
+ if(busy){
+   stopped=true;update();
+   post('/stop',{id:runID}).catch(()=>{});controller?.abort();return
+ }
+ if(!canReplace())return;
+ if(document.body.classList.contains('focus'))$('expand').click();
+ const prior=data, priorMode=current;
+ stopped=false;previousPrompt=promptEl.value.trim();data={};lock(true);
+ if(innerWidth<=810)$('go').scrollIntoView({block:'start'});
+ try{
+   await generate('tuned');
+   if(compare&&!stopped)await generate('base');
+ }catch(e){
+   if(!stopped){
+     const msg=e instanceof TypeError?'Lost the connection. Check the Studio terminal and retry.':e.message;
+     if(!data[current]?.code&&!data.tuned?.code){data=prior;current=priorMode;toast(msg)}
+     else {data[current].failure=msg;data[current].tag='Interrupted'}
+   }
+ }finally{
+   if(stopped){
+    // A disconnected stream can finish before the GPU worker releases the model.
+    for(let i=0;i<65;i++){
+     try{
+       const r=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(2000)});
+       if(!(await r.json()).busy)break;
+     }catch{break}
+     await new Promise(resolve=>setTimeout(resolve,120));
+    }
+    if(!data[current]?.code&&!data.tuned?.code){data=prior;current=priorMode;toast('Generation stopped')}
+    else{data[current].tag='Stopped';data[current].failure='Generation stopped. The result may be incomplete.'}
+   }else if(data!==prior&&data.tuned?.code){
+     historyList.unshift({at:Date.now(),prompt:previousPrompt,limit:$('limit').value,data:structuredClone(data)});
+     historyList=historyList.slice(0,20);saveHistory();
+   }
+   lock(false);show(!stopped&&data.base&&!data.base.failure?'tuned':current);connect()
+ }
+}
+$('go').onclick=go;
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&!busy){e.preventDefault();go()}
+ if(e.key==='Escape'){
+   if(busy)go();else if(document.body.classList.contains('focus'))$('expand').click()
+ }
+ if(e.key.toLowerCase()==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();$('save').click()}
+});
+sample(0);connect();setInterval(connect,12000);
+</script>
+</body></html>

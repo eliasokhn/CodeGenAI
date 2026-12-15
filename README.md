@@ -1,5 +1,21 @@
 # CodeGenAI — Python Code Generation with LoRA Fine-Tuning and Automated Self-Correction
 
+## Try CodeGenAI Studio on Windows
+
+[**Download Studio v3 with the trained adapter**](https://github.com/eliasokhn/CodeGenAI/raw/refs/heads/main/CodeGenAI-Studio-GitHub.zip) · [Setup and demo](studio/README.md) · [Source](studio/)
+
+1. Install 64-bit Python 3.11 with the Python launcher and extract the entire ZIP.
+2. Double-click **Start CodeGenAI.cmd**. The first launch installs dependencies and downloads about 3.1 GB of Qwen weights. Keep the terminal open.
+3. Enter a Python request and press **Ctrl+Enter**. To try the same prompt with and without the trained adapter, enable **Compare models** and select **Generate both**.
+
+Studio runs locally. You can edit streamed code, check its syntax, revisit recent answers and save Python files. Studio does not execute generated programs. The separate research pipeline below uses Docker for test execution and automatic correction.
+
+![CodeGenAI Studio with a Python prompt and editable output](docs/studio-preview.png)
+
+The [5,000-example training run](results/studio/training_summary.json) retained 4,959 examples after length filtering and selected checkpoint 1,700. In a [paired BF16 comparison](results/studio/paired_validation.json) on 299 held-out examples, next-token accuracy increased from 89.80% to 91.61%. Functional correctness requires separate execution tests. See the [adapter card](studio/adapter/README.md) for methodology and limitations.
+
+## Research pipeline
+
 Natural-language instruction → **Qwen2.5-Coder-1.5B-Instruct** (base or LoRA/QLoRA fine-tuned on
 execution-verified **KodCode**) → Python function → **pytest inside a hardened Docker sandbox** →
 structured failure feedback → up to two **self-correction** rounds with the same model → verified
