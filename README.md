@@ -14,6 +14,12 @@ Studio runs locally. You can edit streamed code, check its syntax, revisit recen
 
 The [5,000-example training run](results/studio/training_summary.json) retained 4,959 examples after length filtering and selected checkpoint 1,700. In a [paired BF16 comparison](results/studio/paired_validation.json) on 299 held-out examples, next-token accuracy increased from 89.80% to 91.61%. Functional correctness requires separate execution tests. See the [adapter card](studio/adapter/README.md) for methodology and limitations.
 
+## Engineering presentation
+
+[Download the PowerPoint](https://github.com/eliasokhn/CodeGenAI/raw/refs/heads/main/docs/presentation/CodeGenAI.pptx) or [download the separate timed script](https://github.com/eliasokhn/CodeGenAI/raw/refs/heads/main/docs/presentation/CodeGenAI-Script.html).
+
+The 11 slides cover model selection, QLoRA training on one GPU and a controlled comparison with the original Qwen model. Open the downloaded HTML file in a browser to rehearse the talk in about nine minutes.
+
 ## Research pipeline
 
 Natural-language instruction → **Qwen2.5-Coder-1.5B-Instruct** (base or LoRA/QLoRA fine-tuned on
